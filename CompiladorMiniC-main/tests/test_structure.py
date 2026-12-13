@@ -215,19 +215,27 @@ def test_diagnostic_bag_keeps_order() -> None:
 # --- Etapas pendientes -------------------------------------------------------
 
 
-def test_parser_is_stub() -> None:
-    from minic.parser import Parser
+def test_parser_and_semantic_accept_valid_program() -> None:
+    from minic.compiler import compile_source
 
-    with pytest.raises(NotImplementedError):
-        Parser([]).parse()
+    result = compile_source(
+        "int x = 10; while (x != 0) { x = x - 1; }",
+        ("lexer", "parser", "semantic"),
+    )
+
+    assert result.diagnostics == []
+    assert [symbol.name for symbol in result.symbols] == ["x"]
 
 
-def test_semantic_analyzer_is_stub() -> None:
-    from minic.semantic import SemanticAnalyzer
-    from minic.syntax_tree import Program
+def test_semantic_analyzer_reports_errors() -> None:
+    from minic.compiler import compile_source
 
-    with pytest.raises(NotImplementedError):
-        SemanticAnalyzer(Program((), line=1, column=1)).analyze()
+    result = compile_source(
+        "int a; int a; b = 1; int c; c = c + 1;",
+        ("lexer", "parser", "semantic"),
+    )
+
+    assert [d.code for d in result.diagnostics] == ["SEM002", "SEM001", "SEM003"]
 
 
 def test_compile_source_rejects_invalid_stages() -> None:

@@ -4,7 +4,9 @@ Se implementa en el **proyecto 3** (SRS §17–18). Como ``Symbol`` es inmutable
 marcar una variable como inicializada reemplaza su entrada por una copia.
 """
 
-from minic.semantic.symbol import Symbol
+from dataclasses import replace
+
+from minic.semantic.symbol import INT, Symbol
 
 
 class SymbolTable:
@@ -19,19 +21,25 @@ class SymbolTable:
         Devuelve el ``Symbol`` creado, o ``None`` si ``name`` ya estaba
         declarado en el mismo ámbito (el analizador reporta ``SEM002``).
         """
-        raise NotImplementedError("TODO: proyecto 3 — implementar SymbolTable.declare")
+        if name in self._symbols:
+            return None
+        symbol = Symbol(len(self._symbols) + 1, name, INT, initialized, declared_line)
+        self._symbols[name] = symbol
+        return symbol
 
     def lookup(self, name: str) -> Symbol | None:
         """Busca ``name``; devuelve su ``Symbol`` o ``None`` si no fue declarado."""
-        raise NotImplementedError("TODO: proyecto 3 — implementar SymbolTable.lookup")
+        return self._symbols.get(name)
 
     def mark_initialized(self, name: str) -> Symbol:
         """Reemplaza la entrada de ``name`` por una copia con ``initialized=True``.
 
         Precondición: ``name`` fue declarado. Devuelve el símbolo actualizado.
         """
-        raise NotImplementedError("TODO: proyecto 3 — implementar SymbolTable.mark_initialized")
+        updated = replace(self._symbols[name], initialized=True)  # KeyError si no existe
+        self._symbols[name] = updated
+        return updated
 
     def symbols(self) -> list[Symbol]:
         """Devuelve los símbolos en orden de declaración (por ``id``)."""
-        raise NotImplementedError("TODO: proyecto 3 — implementar SymbolTable.symbols")
+        return sorted(self._symbols.values(), key=lambda symbol: symbol.id)
